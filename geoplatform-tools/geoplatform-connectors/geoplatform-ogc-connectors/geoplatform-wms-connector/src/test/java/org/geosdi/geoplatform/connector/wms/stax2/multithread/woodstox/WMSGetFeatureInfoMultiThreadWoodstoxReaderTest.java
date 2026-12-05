@@ -115,7 +115,7 @@ public class WMSGetFeatureInfoMultiThreadWoodstoxReaderTest extends GPWMSGetFeat
         public void run() {
             try {
                 startSignal.await();
-                logger.info("#######################FEATURE_COLLECTION : \n{}\n for File : {}\n", JACKSON_SUPPORT.getDefaultMapper()
+                logger.debug("#######################FEATURE_COLLECTION : \n{}\n for File : {}\n", JACKSON_SUPPORT.getDefaultMapper()
                         .writeValueAsString(wmsGetFeatureInfoWoodstoxReader.read(new File(fileName))), fileName);
                 this.counter.incrementAndGet();
                 doneSignal.countDown();

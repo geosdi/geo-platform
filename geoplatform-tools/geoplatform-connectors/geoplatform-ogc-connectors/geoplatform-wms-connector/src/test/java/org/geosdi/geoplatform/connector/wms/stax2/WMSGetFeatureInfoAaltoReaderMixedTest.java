@@ -77,7 +77,7 @@ public class WMSGetFeatureInfoAaltoReaderMixedTest {
     @Test
     public void a_wmsGetFeatureInfoAaltoReaderTest() throws Exception {
         FeatureCollection featureCollection = wmsGetFeatureInfoAaltoReader.read(file);
-        logger.info("#######################FEATURE_COLLECTION_test : {}\n", featureCollection);
+        logger.debug("#######################FEATURE_COLLECTION_test : {}\n", featureCollection);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(of(new File(".").getCanonicalPath(), "target", "FeatureCollectionAaltoMIXED")
                 .collect(joining(separator, "", ".json"))), featureCollection);
     }

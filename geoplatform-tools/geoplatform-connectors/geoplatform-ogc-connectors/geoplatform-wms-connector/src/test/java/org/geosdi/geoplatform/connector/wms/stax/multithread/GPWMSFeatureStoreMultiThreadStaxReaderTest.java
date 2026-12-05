@@ -115,7 +115,7 @@ public class GPWMSFeatureStoreMultiThreadStaxReaderTest extends GPWMSGetFeatureM
         public void run() {
             try {
                 startSignal.await();
-                logger.info("#######################FEATURE_STORE : \n{}\n for File : {}\n",
+                logger.debug("#######################FEATURE_STORE : \n{}\n for File : {}\n",
                         wmsGetFeatureInfoStaxReader.readAsStore(new File(fileName)), fileName);
                 this.counter.incrementAndGet();
                 doneSignal.countDown();

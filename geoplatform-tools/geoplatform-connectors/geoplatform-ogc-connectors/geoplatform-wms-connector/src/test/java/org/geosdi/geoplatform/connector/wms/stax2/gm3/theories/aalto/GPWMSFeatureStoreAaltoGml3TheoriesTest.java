@@ -66,6 +66,6 @@ public class GPWMSFeatureStoreAaltoGml3TheoriesTest extends WMSGetFeatureInfoThe
     public void wmsGetFeatureInfoWoodstoxFeatureGml3ReaderTest(String fileName) throws Exception {
         checkArgument((fileName != null) && !(fileName.trim().isEmpty()), "The Parameter fileName must not be null or an empty string.");
         File file = new File(dirFiles.concat(fileName));
-        logger.info("#######################FEATURE_STORE : \n{}\n for File : {}\n", wmsGetFeatureInfoAaltoGml3Reader.readAsStore(file), fileName);
+        logger.debug("#######################FEATURE_STORE : \n{}\n for File : {}\n", wmsGetFeatureInfoAaltoGml3Reader.readAsStore(file), fileName);
     }
 }

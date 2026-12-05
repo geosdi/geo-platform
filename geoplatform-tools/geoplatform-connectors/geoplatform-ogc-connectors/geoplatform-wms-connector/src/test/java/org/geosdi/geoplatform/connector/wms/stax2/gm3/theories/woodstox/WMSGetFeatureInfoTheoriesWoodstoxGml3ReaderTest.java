@@ -67,7 +67,7 @@ public class WMSGetFeatureInfoTheoriesWoodstoxGml3ReaderTest extends WMSGetFeatu
     public void wmsGetFeatureInfoWoodstoxFeatureGml3ReaderTest(String fileName) throws Exception {
         checkArgument((fileName != null) && !(fileName.trim().isEmpty()), "The Parameter fileName must not be null or an empty string.");
         File file = new File(dirFiles.concat(fileName));
-        logger.info("#######################FEATURE_COLLECTION : \n{}\n for File : {}\n", JACKSON_SUPPORT.getDefaultMapper()
+        logger.debug("#######################FEATURE_COLLECTION : \n{}\n for File : {}\n", JACKSON_SUPPORT.getDefaultMapper()
                 .writeValueAsString(wmsGetFeatureInfoWoodstoxGml3Reader.read(file)), fileName);
     }
 }

@@ -58,7 +58,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("CartografiaTematica.xml"));
         List<Feature> reticoli = wmsFeatureStore.getFeaturesByKey("sitdbo_reticolo_idrografico");
         assertTrue("For Key : sitdbo_reticolo_idrografico , store must contains a list of Features not null and with 25 features.", (reticoli != null) && (reticoli.size() == 25));
-        logger.info("#######################FEATURE_STORE_CARTOGRAGIA_TEMATICA : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_CARTOGRAGIA_TEMATICA : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "CartografiaTematicaWoodstox.json"), wmsFeatureStore);
     }
 
@@ -67,7 +67,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("ComuniSardegna.xml"));
         List<Feature> comuniSardegna = wmsFeatureStore.getFeaturesByKey("IDT_AA01G_COMUNI");
         assertTrue("For Key : IDT_AA01G_COMUNI , store must contains a list of Features not null and with 50 features.", (comuniSardegna != null) && (comuniSardegna.size() == 50));
-        logger.info("#######################FEATURE_STORE_BATIMETRIA : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_BATIMETRIA : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "ComuniSardegnaWoodstox.json"), wmsFeatureStore);
     }
 
@@ -76,7 +76,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("AlberiMonumentali.xml"));
         List<Feature> alberi = wmsFeatureStore.getFeaturesByKey("ALBERIMONUMENTALI");
         assertTrue("For Key : ALBERIMONUMENTALI , store must contains a list of Features not null and with 114 features.", (alberi != null) && (alberi.size() == 114));
-        logger.info("#######################FEATURE_STORE_ALBERI_MONUMENTALI : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_ALBERI_MONUMENTALI : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "AlberiMonumentaliWoodstox.json"), wmsFeatureStore);
     }
 
@@ -85,7 +85,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("FreaCovid.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("frea_covid_010420_160420");
         assertTrue("For Key : frea_covid_010420_160420 , store must contains a list of Features not null and with 85 features.", (values != null) && (values.size() == 85));
-        logger.info("#######################FEATURE_STORE_FREA_COVID : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_FREA_COVID : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "FreaCovidWoodstox.json"), wmsFeatureStore);
     }
 
@@ -94,7 +94,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("rw8_arno_de_ott_mag.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("rw8_arno_de_ott_mag");
         assertTrue("For Key : rw8_arno_de_ott_mag , store must contains a list of Features not null and with 500 features.", (values != null) && (values.size() == 500));
-        logger.info("#######################FEATURE_STORE_STRADE : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_STRADE : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "rw8_arno_de_ott_magWoodstox.json"), wmsFeatureStore);
     }
 
@@ -103,7 +103,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("OlivetiCatastali.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("admin_shp_oliveti_catastali");
         assertTrue("For Key : admin_shp_oliveti_catastali , store must contains a list of Features not null and with 50 features.", (values != null) && (values.size() == 50));
-        logger.info("#######################FEATURE_STORE_OLIVETI : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_OLIVETI : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "OlivetiCatastaliWoodstox.json"), wmsFeatureStore);
     }
 
@@ -112,7 +112,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("VignetiCatastali.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("admin_shp_vigneti_catastali");
         assertTrue("For Key : admin_shp_vigneti_catastali , store must contains a list of Features not null and with 50 features.", (values != null) && (values.size() == 50));
-        logger.info("#######################FEATURE_STORE_VIGNETI : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_VIGNETI : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "VignetiCatastaliWoodstox.json"), wmsFeatureStore);
     }
 
@@ -121,7 +121,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("EttariComune.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("admin_shp_ettari_comune");
         assertTrue("For Key : admin_shp_ettari_comune , store must contains a list of Features not null and with 42 features.", (values != null) && (values.size() == 42));
-        logger.info("#######################FEATURE_STORE_ETTARI_COMUNE : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_ETTARI_COMUNE : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "EttariComuneWoodstox.json"), wmsFeatureStore);
     }
 
@@ -130,7 +130,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("EventiIngv.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("admin_shp_exeflegrei2019_cf_sciami_lp_ingv");
         assertTrue("For Key : admin_shp_exeflegrei2019_cf_sciami_lp_ingv , store must contains a list of Features not null and with 50 features.", (values != null) && (values.size() == 50));
-        logger.info("#######################FEATURE_STORE_EVENTI_INGV : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_EVENTI_INGV : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "EventiIngbWoodstox.json"), wmsFeatureStore);
     }
 
@@ -139,7 +139,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("Pluviometri.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("sir_pluviometri_valori_ieri");
         assertTrue("For Key : sir_pluviometri_valori_ieri , store must contains a list of Features not null and with 418 features.", (values != null) && (values.size() == 418));
-        logger.info("#######################FEATURE_STORE_PLUVIOMETRI : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_PLUVIOMETRI : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "PluviometriWoodstox.json"), wmsFeatureStore);
     }
 
@@ -148,7 +148,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("ArcoFerroviarioSicilia.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("Arco_Ferroviario");
         assertTrue("For Key : Arco_Ferroviario , store must contains a list of Features not null and with 22 features.", (values != null) && (values.size() == 22));
-        logger.info("#######################FEATURE_STORE_ARCO_FERROVIARIO_SICILIA : {}\n", wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_ARCO_FERROVIARIO_SICILIA : {}\n", wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "ArcoFerroviarioSiciliaWoodstox.json"), wmsFeatureStore);
     }
 
@@ -157,7 +157,7 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("EsitiAgibilitaFabbricati.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("Esiti_agibilita_fabbricati");
         assertTrue("For Key : Esiti_agibilita_fabbricati , store must contains a list of Features not null and with 50 features.", (values != null) && (values.size() == 50));
-        logger.info("#######################FEATURE_STORE_ESITO_AGIBILITA_FABBRICATI : {}\n",  wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_ESITO_AGIBILITA_FABBRICATI : {}\n",  wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "EsitiAgibilitaFabbricatiWoodstox.json"), wmsFeatureStore);
     }
 
@@ -166,13 +166,13 @@ public class GPWMSFeatureStoreWoodstoxGml3Test extends WMSGetFeatureInfoWoodstox
         GPWMSFeatureStore wmsFeatureStore = wmsGetFeatureInfoWoodstoxGml3Reader.readAsStore(storage.find("CarabinieriSicilia.xml"));
         List<Feature> values = wmsFeatureStore.getFeaturesByKey("Carabinieri");
         assertTrue("For Key : Carabinieri , store must contains a list of Features not null and with 50 features.", (values != null) && (values.size() == 50));
-        logger.info("#######################FEATURE_STORE_CARABINIERI_SICILIA : {}\n",  wmsFeatureStore);
+        logger.debug("#######################FEATURE_STORE_CARABINIERI_SICILIA : {}\n",  wmsFeatureStore);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(destDir, "CarabinieriSiciliaWoodstox.json"), wmsFeatureStore);
     }
 
     @Test
     public void a_p_wmsGetFeatureInfoStaxGml3ReaderTest() throws Exception {
-        logger.info("#######################FEATURE_COLLECTION_WS_VITO_LAYER_IMPORTER148 : {}\n", JACKSON_SUPPORT.getDefaultMapper()
+        logger.debug("#######################FEATURE_COLLECTION_WS_VITO_LAYER_IMPORTER148 : {}\n", JACKSON_SUPPORT.getDefaultMapper()
                 .writeValueAsString(wmsGetFeatureInfoWoodstoxGml3Reader.read(storage.find("WS_Vito_Layer_Importer148.xml"))));
     }
 }

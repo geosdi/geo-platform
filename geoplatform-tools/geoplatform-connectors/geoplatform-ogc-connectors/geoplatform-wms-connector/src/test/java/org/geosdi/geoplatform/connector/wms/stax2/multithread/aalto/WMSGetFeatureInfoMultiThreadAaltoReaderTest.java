@@ -115,7 +115,7 @@ public class WMSGetFeatureInfoMultiThreadAaltoReaderTest extends GPWMSGetFeature
         public void run() {
             try {
                 startSignal.await();
-                logger.info("#######################FEATURE_COLLECTION : \n{}\n for File : {}\n", JACKSON_SUPPORT.getDefaultMapper()
+                logger.debug("#######################FEATURE_COLLECTION : \n{}\n for File : {}\n", JACKSON_SUPPORT.getDefaultMapper()
                         .writeValueAsString(wmsGetFeatureInfoAaltoReader.read(new File(fileName))), fileName);
                 this.counter.incrementAndGet();
                 doneSignal.countDown();

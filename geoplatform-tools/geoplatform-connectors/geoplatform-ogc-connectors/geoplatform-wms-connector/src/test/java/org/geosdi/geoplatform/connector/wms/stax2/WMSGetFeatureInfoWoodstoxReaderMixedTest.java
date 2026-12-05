@@ -77,7 +77,7 @@ public class WMSGetFeatureInfoWoodstoxReaderMixedTest {
     @Test
     public void a_wmsGetFeatureInfoWoodstoxReaderTest() throws Exception {
         FeatureCollection featureCollection = wmsGetFeatureInfoWoodstoxReader.read(file);
-        logger.info("#######################FEATURE_COLLECTION_test : {}\n", featureCollection);
+        logger.debug("#######################FEATURE_COLLECTION_test : {}\n", featureCollection);
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(of(new File(".").getCanonicalPath(), "target", "FeatureCollectionWoodstoxMIXED")
                 .collect(joining(separator, "", ".json"))), featureCollection);
     }

@@ -44,11 +44,13 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.io.HttpClientConnectionManager;
 import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
+import org.apache.hc.client5.http.ssl.DefaultHostnameVerifier;
 import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
 import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.impl.DefaultConnectionReuseStrategy;
 import org.apache.hc.core5.http.impl.io.HttpRequestExecutor;
+import org.apache.hc.core5.reactor.ssl.SSLBufferMode;
 import org.apache.hc.core5.ssl.SSLContextBuilder;
 import org.geosdi.geoplatform.connector.server.config.GPPooledConnectorConfig;
 import org.geosdi.geoplatform.connector.server.security.GPSecurityConnector;
@@ -56,10 +58,13 @@ import org.geosdi.geoplatform.support.httpclient.proxy.HttpClientProxyConfigurat
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.net.ssl.HostnameVerifier;
+import javax.net.ssl.SSLContext;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.google.common.base.Preconditions.checkArgument;
@@ -338,19 +343,46 @@ public abstract class GPAbstractServerConnector implements GPServerConnector {
      * @return {@link DefaultClientTlsStrategy}
      */
     protected DefaultClientTlsStrategy createDefaultClientTlsStrategy()  {
+        boolean customTls = !this.pooledConnectorConfig.getSupportedProtocols().isEmpty() || !this.pooledConnectorConfig.getSupportedCipherSuites().isEmpty();
         if (!this.pooledConnectorConfig.isInsecureTls()) {
             logger.debug("@@@@@@@@@@@@@@@@@@@ Using system-default (secure) TLS strategy for {}.\n", this.url);
+            if (customTls) {
+                try {
+                    return this.createCustomClientTlsStrategy(SSLContext.getDefault(), new DefaultHostnameVerifier());
+                } catch (Exception ex) {
+                    logger.error("Error creating custom TLS strategy, falling back to system default. Cause : {}", ex.getMessage(), ex);
+                }
+            }
             return createSystemDefault();
         }
         logger.warn("@@@@@@@@@@@@@@@@@@@ INSECURE TLS enabled for {}: certificate validation and hostname verification are DISABLED (trust-all). Do NOT use in production.\n", this.url);
         try {
             SSLContextBuilder builder = new SSLContextBuilder();
             builder.loadTrustMaterial(null, (chain, authType) -> true);
+            if (customTls) {
+                return this.createCustomClientTlsStrategy(builder.build(), INSTANCE);
+            }
             return  new DefaultClientTlsStrategy(builder.build(), INSTANCE);
         } catch (Exception ex) {
             logger.error("Error creating insecure (trust-all) TLS strategy, falling back to system default. Cause : {}", ex.getMessage(), ex);
         }
         return createSystemDefault();
+    }
+
+    /**
+     * Crea la strategia TLS con i protocolli e le cipher suite indicati in {@link GPPooledConnectorConfig}:
+     * quelle di default di Apache HttpClient escludono le suite DHE e CBC.
+     *
+     * @param theSslContext
+     * @param theHostnameVerifier
+     * @return {@link DefaultClientTlsStrategy}
+     */
+    private DefaultClientTlsStrategy createCustomClientTlsStrategy(SSLContext theSslContext, HostnameVerifier theHostnameVerifier) {
+        List<String> protocols = this.pooledConnectorConfig.getSupportedProtocols();
+        List<String> cipherSuites = this.pooledConnectorConfig.getSupportedCipherSuites();
+        logger.debug("@@@@@@@@@@@@@@@@@@@ Using custom TLS strategy for {} with protocols : {} and cipher suites : {}.\n", this.url, protocols, cipherSuites);
+        return new DefaultClientTlsStrategy(theSslContext, protocols.isEmpty() ? null : protocols.toArray(new String[0]),
+                cipherSuites.isEmpty() ? null : cipherSuites.toArray(new String[0]), SSLBufferMode.STATIC, theHostnameVerifier);
     }
 
     /**

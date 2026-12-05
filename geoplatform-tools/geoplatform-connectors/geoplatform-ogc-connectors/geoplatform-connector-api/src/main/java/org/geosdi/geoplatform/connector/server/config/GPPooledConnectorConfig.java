@@ -39,6 +39,10 @@ import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.geosdi.geoplatform.connector.server.request.cookie.GPConnectorCookieSpec;
 
+import java.util.List;
+
+import static java.util.Collections.emptyList;
+
 /**
  * @author Giuseppe La Scaleia - CNR IMAA geoSDI Group
  * @email giuseppe.lascaleia@geosdi.org
@@ -100,4 +104,26 @@ public interface GPPooledConnectorConfig {
      * @return {@link Boolean}
      */
     Boolean isInsecureTls();
+
+    /**
+     * Protocolli TLS (per esempio {@code TLSv1.2}) che il connector propone al server. Se la lista e' vuota
+     * si usano quelli di default di Apache HttpClient.
+     *
+     * @return {@link List} of {@link String}
+     */
+    default List<String> getSupportedProtocols() {
+        return emptyList();
+    }
+
+    /**
+     * Cipher suite TLS (per esempio {@code TLS_DHE_RSA_WITH_AES_256_GCM_SHA384}) che il connector propone al
+     * server. Se la lista e' vuota si usano quelle di default di Apache HttpClient, che escludono le cipher
+     * suite DHE e CBC perche' considerate deboli: un server vecchio che accetta solo quelle risponde con
+     * {@code handshake_failure}. Si valorizza solo per i server che lo richiedono.
+     *
+     * @return {@link List} of {@link String}
+     */
+    default List<String> getSupportedCipherSuites() {
+        return emptyList();
+    }
 }

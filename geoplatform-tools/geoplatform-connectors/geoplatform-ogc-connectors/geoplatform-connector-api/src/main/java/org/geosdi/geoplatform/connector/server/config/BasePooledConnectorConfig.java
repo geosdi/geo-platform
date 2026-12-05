@@ -42,7 +42,12 @@ import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.geosdi.geoplatform.connector.server.request.cookie.GPConnectorCookieSpec;
 
+import java.util.List;
+
+import static com.google.common.base.Preconditions.checkArgument;
 import static java.lang.Boolean.TRUE;
+import static java.util.Collections.emptyList;
+import static java.util.List.copyOf;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.apache.hc.core5.util.Timeout.of;
 import static org.geosdi.geoplatform.connector.server.request.cookie.ConnectorCookieSpec.IGNORE;
@@ -73,6 +78,10 @@ public class BasePooledConnectorConfig implements GPPooledConnectorConfig {
     @Getter
     private final GPConnectorCookieSpec cookieSpec;
     private final Boolean insecureTls;
+    @Getter
+    private final List<String> supportedProtocols;
+    @Getter
+    private final List<String> supportedCipherSuites;
 
     /**
      * @param theMaxTotalConnections
@@ -84,10 +93,14 @@ public class BasePooledConnectorConfig implements GPPooledConnectorConfig {
      * @param theMaxRedirect
      * @param theRedirectsEnabled
      * @param theCookieSpec
+     * @param theInsecureTls
+     * @param theSupportedProtocols
+     * @param theSupportedCipherSuites
      */
     BasePooledConnectorConfig(Integer theMaxTotalConnections, Integer theDefaultMaxPerRoute, Timeout theConnectionTimeout,
             Timeout theRequestConnectionTimeout, Timeout theResponseConnectionTimeout, TimeValue theConnectionKeepAlive,
-            Integer theMaxRedirect, Boolean theRedirectsEnabled, GPConnectorCookieSpec theCookieSpec, Boolean theInsecureTls) {
+            Integer theMaxRedirect, Boolean theRedirectsEnabled, GPConnectorCookieSpec theCookieSpec, Boolean theInsecureTls,
+            List<String> theSupportedProtocols, List<String> theSupportedCipherSuites) {
         this.maxTotalConnections = theMaxTotalConnections;
         this.defaultMaxPerRoute = theDefaultMaxPerRoute;
         this.connectionTimeout = ((theConnectionTimeout == null) ? of(30l, SECONDS) : theConnectionTimeout);
@@ -98,6 +111,8 @@ public class BasePooledConnectorConfig implements GPPooledConnectorConfig {
         this.redirectsEnabled = ((theRedirectsEnabled != null) ? theRedirectsEnabled : TRUE);
         this.cookieSpec = ((theCookieSpec != null) ? theCookieSpec : IGNORE);
         this.insecureTls = ((theInsecureTls != null) ? theInsecureTls : TRUE);
+        this.supportedProtocols = checkedCopy(theSupportedProtocols, "SupportedProtocols");
+        this.supportedCipherSuites = checkedCopy(theSupportedCipherSuites, "SupportedCipherSuites");
     }
 
     /**
@@ -114,5 +129,19 @@ public class BasePooledConnectorConfig implements GPPooledConnectorConfig {
     @Override
     public Boolean isInsecureTls() {
         return this.insecureTls;
+    }
+
+    /**
+     * @param theValues
+     * @param theName
+     * @return {@link List} of {@link String} immutabile, vuota se theValues e' null
+     */
+    private static List<String> checkedCopy(List<String> theValues, String theName) {
+        if (theValues == null) {
+            return emptyList();
+        }
+        theValues.forEach(value -> checkArgument((value != null) && !value.isBlank(),
+                "The Parameter " + theName + " must not contain null or blank values."));
+        return copyOf(theValues);
     }
 }

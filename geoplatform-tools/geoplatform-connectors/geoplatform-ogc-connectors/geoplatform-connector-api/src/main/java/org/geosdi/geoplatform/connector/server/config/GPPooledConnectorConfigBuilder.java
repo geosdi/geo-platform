@@ -39,8 +39,11 @@ import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.geosdi.geoplatform.connector.server.request.cookie.GPConnectorCookieSpec;
 
+import java.util.List;
+
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.lang.Boolean.TRUE;
+import static java.util.Arrays.asList;
 
 /**
  * @author Giuseppe La Scaleia - CNR IMAA geoSDI Group
@@ -113,6 +116,18 @@ public interface GPPooledConnectorConfigBuilder {
     GPPooledConnectorConfigBuilder withInsecureTls(boolean theInsecureTls);
 
     /**
+     * @param theSupportedProtocols protocolli TLS da proporre al server (vuoto o null per il default)
+     * @return {@link  GPPooledConnectorConfigBuilder}
+     */
+    GPPooledConnectorConfigBuilder withSupportedProtocols(String... theSupportedProtocols);
+
+    /**
+     * @param theSupportedCipherSuites cipher suite TLS da proporre al server (vuoto o null per il default)
+     * @return {@link  GPPooledConnectorConfigBuilder}
+     */
+    GPPooledConnectorConfigBuilder withSupportedCipherSuites(String... theSupportedCipherSuites);
+
+    /**
      * @return {@link GPPooledConnectorConfig}
      */
     GPPooledConnectorConfig build();
@@ -129,6 +144,8 @@ public interface GPPooledConnectorConfigBuilder {
         private boolean redirectsEnabled = TRUE;
         private GPConnectorCookieSpec cookieSpec;
         private boolean insecureTls = TRUE;
+        private List<String> supportedProtocols;
+        private List<String> supportedCipherSuites;
 
         private PooledConnectorConfigBuilder() {
         }
@@ -237,6 +254,26 @@ public interface GPPooledConnectorConfigBuilder {
         }
 
         /**
+         * @param theSupportedProtocols
+         * @return {@link  GPPooledConnectorConfigBuilder}
+         */
+        @Override
+        public GPPooledConnectorConfigBuilder withSupportedProtocols(String... theSupportedProtocols) {
+            this.supportedProtocols = ((theSupportedProtocols != null) ? asList(theSupportedProtocols) : null);
+            return self();
+        }
+
+        /**
+         * @param theSupportedCipherSuites
+         * @return {@link  GPPooledConnectorConfigBuilder}
+         */
+        @Override
+        public GPPooledConnectorConfigBuilder withSupportedCipherSuites(String... theSupportedCipherSuites) {
+            this.supportedCipherSuites = ((theSupportedCipherSuites != null) ? asList(theSupportedCipherSuites) : null);
+            return self();
+        }
+
+        /**
          * @return {@link GPPooledConnectorConfig}
          */
         @Override
@@ -246,7 +283,8 @@ public interface GPPooledConnectorConfigBuilder {
             checkArgument(maxRedirect > 0, "The Parameter MaxRedirect must be greater than 0.");
             return new BasePooledConnectorConfig(this.maxTotalConnections, this.defaultMaxPerRoute, this.connectionTimeout,
                     this.requestConnectionTimeout, this.responseConnectionTimeout, this.connectionKeepAlive,
-                    this.maxRedirect, this.redirectsEnabled, this.cookieSpec, this.insecureTls);
+                    this.maxRedirect, this.redirectsEnabled, this.cookieSpec, this.insecureTls,
+                    this.supportedProtocols, this.supportedCipherSuites);
         }
 
         /**

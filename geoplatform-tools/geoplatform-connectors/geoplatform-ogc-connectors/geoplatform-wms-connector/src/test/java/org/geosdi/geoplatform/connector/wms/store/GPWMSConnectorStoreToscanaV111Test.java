@@ -70,6 +70,12 @@ public class GPWMSConnectorStoreToscanaV111Test {
                         .withMaxTotalConnections(40)
                         .withDefaultMaxPerRoute(20)
                         .withMaxRedirect(5)
+                        .withInsecureTls(false)
+                        // Il server Toscana accetta solo TLS 1.2 con cipher suite DHE (DH a 1024 bit), che Apache
+                        // HttpClient 5 esclude per default: senza questa riga il handshake fallisce.
+                        .withSupportedProtocols("TLSv1.3", "TLSv1.2")
+                        .withSupportedCipherSuites("TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+                                "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256")
                         .build()).build();
     }
 

@@ -153,3 +153,35 @@ In ordine di priorità (deciso il 2026-11-03):
    per il WFS va capito cosa restituisce oggi.
 6. `geoplatform-geoserver-rest`: nelle request PUT/DELETE il successo viene dedotto dal body vuoto; va deciso dallo
    status HTTP.
+7. `httpcore5` 5.5 non è allineato a `httpclient5` 5.6.5. **Trovato il 2026-12-05, deciso di lasciare così su
+   `spring-upgrade`.** `GPWMSConnectorStoreToscanaV111Test.a_wmsGetCapabilitiesV111Test` falliva con
+   `SSLHandshakeException: handshake_failure` (anche su Jenkins, JDK 21).
+   - Causa: `mappe.regione.toscana.it` accetta solo TLS 1.2 con `TLS_DHE_RSA_WITH_AES_256_GCM_SHA384` (DH a 1024 bit,
+     niente ECDHE né TLS 1.3). Il core 5.5 (aggiornato il 2026-11-24, commit `4730088` di `geoplatform-dependencies`)
+     ha irrigidito `TlsCiphers.isWeak`: scarta le suite `TLS_DHE_*`, `TLS_ECDH_*`, `TLS_RSA_*` e le CBC, e il
+     ClientHello passa da tutte le suite del JDK a 9 (TLS 1.3 ed ECDHE con GCM o ChaCha20). `httpclient5` 5.6.5 è
+     costruito con il core 5.4.4 (`httpcore.version` del suo parent). Con il core 5.4.4 la connessione riesce, con il
+     5.5 no, a parità di client e di JDK (21); non dipende dal JDK. Provato con il client di Apache da solo, non
+     dentro il progetto (il build offline non risolve più `mockito-core` 5.25.0 dopo il commit "Upgrade Mockito
+     Version"): serve un build online.
+   - Anche `httpclient5` 5.7-beta1 con core 5.5 o 5.5-beta4 fallisce: aggiornare il client non risolve, il filtro è
+     voluto dal core. La 5.7 finale non è provata.
+   - Fatto: `GPPooledConnectorConfig` ha `getSupportedProtocols()` e `getSupportedCipherSuites()`, dal builder con
+     `withSupportedProtocols(...)` e `withSupportedCipherSuites(...)`; se vuoti non cambia nulla. Passano a
+     `DefaultClientTlsStrategy` e le suite indicate non vengono filtrate. Il test Toscana le usa (ECDHE e DHE, GCM) e
+     ha `withInsecureTls(false)`: passa su JDK 21, 25 e 27.
+   - `master` non ha il problema (core 5.4.4, il test Toscana passa su JDK 21 senza modifiche; JDK 27 non compila
+     nemmeno i moduli a monte): nessun cherry-pick necessario. Con l'unione di `spring-upgrade` arrivano core 5.5 e
+     campi insieme.
+   - Da decidere: riportare il core a 5.4.4 nel BOM `geoplatform-httpclient-dependency` (coppia supportata dal
+     client) e far aggiornare a Renovate client e core nello stesso gruppo, oppure tenere il 5.5. Con il 5.5 ogni
+     altro server vecchio che accetta solo DHE o CBC va configurato con `withSupportedCipherSuites`.
+   - `insecureTls` vale `TRUE` per default (trust-all): con `TRUE` il nome host viene comunque controllato (provato su
+     `expired.badssl.com`), la catena no. Il default andrebbe portato a `FALSE`, dopo aver cercato chi si appoggia a
+     quello attuale.
+   - Test `stax` e `stax2` di `geoplatform-wms-connector`: i dump delle feature collection (oltre 300 MB a ogni
+     lancio, console bloccata) sono ora `logger.debug`, e i due logger di `logback-test.xml` stanno a `info`; per
+     vederli portarli a `debug`. In 267 righe la lettura del file avviene dentro la chiamata di log
+     (`...writeValueAsString(reader.read(...))`): non avvolgerle in `isDebugEnabled()`, il test non leggerebbe più il
+     file. Misure (logger a `warn`): gruppo `stax`/`stax2` 34 s per 542 test, `GPWMSFeatureStoreTest` 7 s con
+     Maven, `GPWMSFeatureStoreTheoriesTest` 4 s (91 file, 11,5 MB): è il lavoro del reader, non dei test.

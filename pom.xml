@@ -1596,7 +1596,7 @@
         <junit.version>4.13.2</junit.version>
         <wiremock.version>3.13.2</wiremock.version>
         <maven-surefire.version>3.7.0</maven-surefire.version>
-        <gwt-plugin.version>2.10.0</gwt-plugin.version>
+        <gwt-plugin.version>2.10.1</gwt-plugin.version>
         <univocity.parsers.version>2.10.2</univocity.parsers.version>
 
     </properties>

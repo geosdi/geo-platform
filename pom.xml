@@ -157,6 +157,18 @@
         </repository>
     </repositories>
 
+    <pluginRepositories>
+        <!-- geoSDI: versioni dei plugin pubblicate solo su repo.geosdi.org (gwt-maven-plugin) -->
+        <pluginRepository>
+            <id>geosdi-realese</id>
+            <name>repo.geosdi.org-releases</name>
+            <url>https://repo.geosdi.org/repository/geosdi-releases/</url>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </pluginRepository>
+    </pluginRepositories>
+
     <modules>
         <module>geoplatform-services</module>
         <module>geoplatform-gui</module>

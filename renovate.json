@@ -1,0 +1,98 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Aggiornamenti delle versioni di geo-platform. Gira dal workflow renovate il 1° e il 15 del mese, una pull request per gruppo, controllata dal workflow build (compila, non esegue i test). Merge a mano dopo la lettura delle note. Le major e le librerie vecchie solo dopo la spunta nel Dependency Dashboard. Le versioni comuni stanno in geoplatform-dependencies.",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Rome",
+  "minimumReleaseAge": "14 days",
+  "internalChecksFilter": "strict",
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 20,
+  "labels": ["renovate"],
+  "dependencyDashboard": { "title": "Aggiornamenti delle versioni (Renovate)" },
+  "commitMessageAction": "Aggiorna",
+  "rangeStrategy": "bump",
+  "enabledManagers": ["maven", "maven-wrapper", "github-actions"],
+  "major": { "dependencyDashboardApproval": true },
+  "packageRules": [
+    {
+      "description": "Gruppo di base per le librerie: le regole successive spostano quelle che hanno un gruppo loro (vince l'ultima)",
+      "matchManagers": ["maven"],
+      "groupName": "librerie"
+    },
+    {
+      "description": "Persistenza e database: si provano insieme, a parte dalle altre librerie",
+      "matchPackageNames": [
+        "org.hibernate.search:**",
+        "io.hypersistence:**",
+        "org.springframework.data:**",
+        "org.postgresql:**",
+        "net.postgis:**",
+        "com.h2database:**",
+        "org.mongodb:**",
+        "com.mchange:**"
+      ],
+      "groupName": "persistenza"
+    },
+    {
+      "description": "Plugin ed estensioni Maven e wrapper: cambiano la build e non il codice",
+      "matchManagers": ["maven"],
+      "matchDepTypes": ["build"],
+      "groupName": "build"
+    },
+    {
+      "matchManagers": ["maven-wrapper"],
+      "groupName": "build"
+    },
+    {
+      "description": "GWT, plugin compreso: la compilazione GWT non è nella build delle pull request",
+      "matchPackageNames": [
+        "org.gwtproject:**",
+        "org.gwtproject.**",
+        "com.google.gwt:**",
+        "com.google.gwt.**",
+        "org.codehaus.mojo:gwt-maven-plugin",
+        "net.ltgt.gwt.maven:**"
+      ],
+      "groupName": "GWT"
+    },
+    {
+      "description": "Librerie ferme da molto, con salti grandi: la build non esegue i test e una rottura si vedrebbe solo in esecuzione. Si aprono con la spunta, quando c'è tempo di provarle",
+      "matchPackageNames": [
+        "org.apache.activemq:**",
+        "org.jasig.cas.client:**",
+        "org.jetbrains.kotlin:**",
+        "org.mapfish.print:**",
+        "org.igniterealtime.smack:**",
+        "javax.validation:**",
+        "org.hibernate:hibernate-validator"
+      ],
+      "groupName": "librerie vecchie",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Action dei workflow e versione di Renovate del workflow renovate",
+      "matchManagers": ["github-actions"],
+      "groupName": "pipeline"
+    },
+    {
+      "description": "Elasticsearch: fermo finché è in corso il passaggio alla versione 8, che si fa a mano",
+      "matchPackageNames": ["org.elasticsearch:**", "org.elasticsearch.**", "co.elastic.clients:**"],
+      "enabled": false
+    },
+    {
+      "description": "Artifact del progetto e degli altri repository geoSDI: le versioni si cambiano con i rilasci",
+      "matchPackageNames": ["org.geosdi:**", "org.geosdi.**"],
+      "enabled": false
+    },
+    {
+      "description": "Sostituzioni di artifact (preset replacements di config:recommended): si decidono a mano",
+      "matchUpdateTypes": ["replacement"],
+      "enabled": false
+    },
+    {
+      "description": "Ehcache pubblica versioni «-internal» che non sono rilasci",
+      "matchPackageNames": ["org.ehcache:**"],
+      "allowedVersions": "!/internal/"
+    }
+  ]
+}

@@ -8,6 +8,11 @@ Framework webgis multi-modulo Maven (Java 21). Le versioni delle dipendenze stan
 - `upstream`: `geosdi/geo-platform`, il progetto del gruppo.
 - `origin`: il fork personale.
 
+## Ripartenza
+
+A inizio sessione leggere `docs/ripartenza.md`, se c'è: è il punto da cui riprendere (resta sul singolo Mac, non va in
+git).
+
 ## Commit
 
 - Nei messaggi di commit e nelle descrizioni delle PR non citare mai Claude: niente riga
@@ -44,35 +49,23 @@ Framework webgis multi-modulo Maven (Java 21). Le versioni delle dipendenze stan
 
 In ordine di priorità (deciso il 2026-11-03):
 
-1. Far unire da DominoKit la correzione di domino-jackson che trova `@JsonTypeInfo`/`@JsonSubTypes` anche sui supertipi
-   (classi e interfacce), come fa Jackson. **Correzione, prova, issue e PR fatte il 2026-11-04; resta la revisione.**
-   - domino-jackson è un repository a sé, non un sottomodulo di domino-rest:
-     [DominoKit/domino-jackson](https://github.com/DominoKit/domino-jackson), moduli `domino-jackson` e
-     `domino-jackson-processor`. Fork su GitHub sotto `glascaleia`, clone in `../domino-jackson` con `origin` (fork) e
-     `upstream` (DominoKit). Si compila con il JDK 21 (CI di DominoKit su 11, 17, 21 e 23); con il JDK 27 lo spotless
-     del progetto non gira.
-   - Fatto: commit `58d497d` "Inherit @JsonTypeInfo and @JsonSubTypes from supertypes, as Jackson does" sul ramo
-     `fix/subtypes-from-supertypes` (da `upstream/development`), pushato sul fork. `Type.getSubTypes` cerca le
-     annotazioni sul tipo e poi sui supertipi (interfacce prima della superclasse, come Jackson) e, se `@JsonSubTypes`
-     viene da un supertipo, tiene solo i sottotipi assegnabili. Test nuovi nel package `supertype` del processor
-     (stesso schema di `JDBCTableNameQueryParam`, confronto con Jackson); build verde con JDK 11, 17 e 21.
-   - Cambia un comportamento, da scrivere nell'issue e nella PR: `InheritanceWithJsonTypeInfoTest` si aspettava
-     `genericField` (dichiarato `DataInput`, sottoclasse di `Data` annotata) senza `"@type"`; Jackson lo scrive e
-     rifiuta il JSON senza (`InvalidTypeIdException`). Il test ora si aspetta il `"@type"` e confronta con Jackson.
-   - Aperte il 2026-11-04 l'issue [#101](https://github.com/DominoKit/domino-jackson/issues/101) e la PR
-     [#102](https://github.com/DominoKit/domino-jackson/pull/102) su `development`. Da fare: seguire la revisione di
-     DominoKit (la CI `deploy.yaml` non era ancora partita, forse in attesa dell'approvazione di un maintainer) e
-     correggere sul ramo del fork quello che chiedono.
-   - Prova riuscita il 2026-11-04, salvata nel ramo `domino-rest` di `gp_advanced_extensions` (pushato su `origin`),
-     cartella `prove/domino-rest-count-layer-features`, con README su prerequisiti ed esecuzione. Con il processor del
-     fork e senza annotazioni aggiunte ai DTO: domino-jackson, in GWT `-prod` e sulla JVM, scrive
-     `{"tableName":{"type":"JDBCTableNameQueryParam",...},"lang":"it"}`, il server lo legge (anche con
-     `FAIL_ON_UNKNOWN_PROPERTIES`) e senza `"type"` risponde `InvalidTypeIdException`; RestyGWT scrive lo stesso JSON.
+1. Passare alla release di domino-jackson che contiene la correzione per `@JsonTypeInfo`/`@JsonSubTypes` sui supertipi.
+   **Correzione in `development` di DominoKit, release non ancora uscita** (2026-12-27: l'ultima è la 1.0.6; si prevede
+   a breve).
+   - La nostra PR [#102](https://github.com/DominoKit/domino-jackson/pull/102) è stata chiusa senza unirla il
+     2026-12-21: la sostituisce il commit combinato
+     [c4bf2d2](https://github.com/DominoKit/domino-jackson/commit/c4bf2d21e3934e5a341f0858c2c295394d4beadb) su
+     `development` (classi e interfacce, filtro dei sottotipi assegnabili, test). Chiusa anche l'issue
+     [#101](https://github.com/DominoKit/domino-jackson/issues/101). Non c'è più una revisione da seguire.
+   - All'uscita della release: aggiornare `domino-jackson`/`domino-jackson-processor` nel BOM
+     `geoplatform-gwt-dependency` (pom e `build.gradle`) e rifare la prova
+     `prove/domino-rest-count-layer-features` del ramo `domino-rest` di `gp_advanced_extensions`. Il fork in
+     `../domino-jackson` non serve più.
+   - Cambia un comportamento rispetto alla 1.0.6: un campo dichiarato con un sottotipo di una classe annotata (in
+     `InheritanceWithJsonTypeInfoTest`, `genericField`) scrive `"@type"`, come fa Jackson.
    - Il mapper che il server usa davvero è `getConfiguredMapper()` di `CXFJacksonProvider` (introspector Jackson più
      JAXB); `getDefaultMapper()` ha solo l'introspector JAXB e ignora `@JsonTypeInfo`, quindi non va usato nelle
      verifiche.
-   - Finché la PR non è rilasciata, decidere se usare la versione del fork (dove pubblicarla, groupId, versione nel
-     BOM `geoplatform-gwt-dependency`).
 2. Sostituire RestyGWT con Domino REST. **Migrazione fatta il 2026-11-04 sui rami `domino-rest`** di
    `geoplatform-dependencies`, geo-platform e `gp_advanced_extensions` (pubblicati su `origin`, non ancora uniti a
    `spring-upgrade`): Domino REST è mantenuto, usa `jakarta.ws.rs` e funziona con GWT 2, mentre RestyGWT 2.2.7 (maggio

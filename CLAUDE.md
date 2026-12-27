@@ -52,6 +52,9 @@ git).
 
 ## Lavori aperti
 
+- Dopo il 2027-01-27, quando tutti hanno allineato i cloni, togliere l'avviso sulla rinomina dei rami dai README di
+  geo-platform, `geoplatform-dependencies` e `gp_advanced_extensions`, e questa voce.
+
 In ordine di priorità (deciso il 2026-11-03):
 
 1. Passare alla release di domino-jackson che contiene la correzione per `@JsonTypeInfo`/`@JsonSubTypes` sui supertipi.

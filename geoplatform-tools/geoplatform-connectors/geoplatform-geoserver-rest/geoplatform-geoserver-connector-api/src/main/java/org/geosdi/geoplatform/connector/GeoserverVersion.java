@@ -58,11 +58,11 @@ public enum GeoserverVersion implements GPServerConnectorVersion {
     /**
      * <p>Stable Version.</p>
      */
-    V3x("3.0.0"),
+    V3x("3.0.3"),
     /**
      * <p>Maintenance Version.</p>
      */
-    V28x("2.28.4");
+    V28x("2.28.6");
 
     private final String version;
 

@@ -11,7 +11,7 @@
   "dependencyDashboard": { "title": "Aggiornamenti delle versioni (Renovate)" },
   "commitMessageAction": "Aggiorna",
   "rangeStrategy": "bump",
-  "enabledManagers": ["maven", "maven-wrapper", "github-actions"],
+  "enabledManagers": ["maven", "github-actions"],
   "major": { "dependencyDashboardApproval": true },
   "packageRules": [
     {
@@ -34,13 +34,9 @@
       "groupName": "persistenza"
     },
     {
-      "description": "Plugin ed estensioni Maven e wrapper: cambiano la build e non il codice",
+      "description": "Plugin ed estensioni Maven: cambiano la build e non il codice. Il wrapper si aggiorna a mano (mvn wrapper:wrapper): Renovate lo lancia con -Dtype=script, che non funziona",
       "matchManagers": ["maven"],
       "matchDepTypes": ["build"],
-      "groupName": "build"
-    },
-    {
-      "matchManagers": ["maven-wrapper"],
       "groupName": "build"
     },
     {

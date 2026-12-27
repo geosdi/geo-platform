@@ -35,6 +35,8 @@
  */
 package org.geosdi.geoplatform.connector.jackson;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.geosdi.geoplatform.connector.geoserver.model.settings.service.wfs.gml.GMLEntry;
 import org.geosdi.geoplatform.connector.geoserver.model.settings.service.wfs.gml.GMLEntryContainer;
 import org.junit.FixMethodOrder;
@@ -44,12 +46,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.List;
 
 import static java.util.Arrays.asList;
 import static org.geosdi.geoplatform.connector.geoserver.model.settings.service.wfs.gml.GMLVersion.*;
 import static org.geosdi.geoplatform.connector.geoserver.styles.sld.GeoserverStyleSLDV100Request.JACKSON_JAXB_XML_SUPPORT;
 import static org.geosdi.geoplatform.connector.jackson.GMLValueJacksonTest.toGMLValue;
 import static org.geosdi.geoplatform.connector.jackson.GPGeoserverJacksonTest.jacksonSupport;
+import static org.junit.Assert.assertEquals;
 
 /**
  * @author Giuseppe La Scaleia - CNR IMAA geoSDI Group
@@ -131,6 +136,23 @@ public class GMLEntryContainerJacksonTest {
                         + "    } ]\n"
                         + "  }\n"
                         + "}"), GMLEntryContainer.class));
+    }
+
+    /**
+     * GeoServer 3 takes the first element of a gml entry as the key of its map: if {@code gml} comes before
+     * {@code version}, the WFS GML output fails until the configuration is reloaded.
+     */
+    @Test
+    public void e_versionIsWrittenBeforeGMLValueTest() throws Exception {
+        String json = jacksonSupport.getDefaultMapper().writeValueAsString(toGMLEntryContainer());
+        JsonNode entries = new ObjectMapper()
+                .readTree(json).findValue("entry");
+        assertEquals(3, entries.size());
+        for (JsonNode entry : entries) {
+            List<String> names = new ArrayList<>();
+            entry.fieldNames().forEachRemaining(names::add);
+            assertEquals(asList("version", "gml"), names);
+        }
     }
 
     /**

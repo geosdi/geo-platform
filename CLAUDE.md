@@ -27,10 +27,11 @@ git).
 
 ## Build e test
 
-- Alcuni moduli (per esempio `geoplatform-wfs-support`, `geoplatform-wfs-connector`) dipendono da
-  `org.geosdi:csv-api-support`, che sta in `../gp_advanced_extensions` e non nel repository dei snapshot: per
-  compilarli in locale va installato con `mvn install -Dmaven.test.skip=true -pl gp-advanced-widget/csv-api-support -am`
-  da quel progetto.
+- Alcuni moduli (per esempio `geoplatform-wfs-connector`) dipendono da `org.geosdi:csv-api-support`, che sta in
+  `../gp_advanced_extensions`: Maven lo scarica da `geosdi-snapshots` su `repo.geosdi.org` (verificato il 2026-12-27
+  con un repository locale vuoto). Per provare una modifica non ancora pubblicata va installato da quel progetto.
+- Il workflow `build` di GitHub, sulle pull request, compila tutto, test compresi, senza eseguirli; i test completi e il
+  deploy restano a Jenkins.
 - Il `pom.xml` padre forza `<skipTests>false</skipTests>` nel surefire: per non lanciare i test serve
   `-Dmaven.test.skip=true`, `-DskipTests` non basta. Con `-Dmaven.test.skip=true` però i test-jar installati restano
   senza classi: se un test non compila per una classe che sta in `src/test` di un altro modulo (per esempio

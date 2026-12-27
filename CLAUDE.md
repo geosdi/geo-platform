@@ -8,6 +8,11 @@ Framework webgis multi-modulo Maven (Java 21). Le versioni delle dipendenze stan
 - `upstream`: `geosdi/geo-platform`, il progetto del gruppo.
 - `origin`: il fork personale.
 
+## Rami
+
+- `main`: il ramo principale, `2.1-SNAPSHOT` (fino al 2026-12-27 si chiamava `spring-upgrade`).
+- `2.0.x`: la linea `2.0.2-SNAPSHOT` (il vecchio `master`).
+
 ## Ripartenza
 
 A inizio sessione leggere `docs/ripartenza.md`, se c'è: è il punto da cui riprendere (resta sul singolo Mac, non va in
@@ -68,7 +73,7 @@ In ordine di priorità (deciso il 2026-11-03):
      verifiche.
 2. Sostituire RestyGWT con Domino REST. **Migrazione fatta il 2026-11-04 sui rami `domino-rest`** di
    `geoplatform-dependencies`, geo-platform e `gp_advanced_extensions` (pubblicati su `origin`, non ancora uniti a
-   `spring-upgrade`): Domino REST è mantenuto, usa `jakarta.ws.rs` e funziona con GWT 2, mentre RestyGWT 2.2.7 (maggio
+   `main`): Domino REST è mantenuto, usa `jakarta.ws.rs` e funziona con GWT 2, mentre RestyGWT 2.2.7 (maggio
    2020) legge solo `javax.ws.rs` e `javax.xml.bind`.
    - BOM `geoplatform-gwt-dependency` (pom e `build.gradle`): `domino-rest-client`/`domino-rest-processor` 2.0.2,
      `domino-jackson`/`domino-jackson-processor` 1.0.6, `elemental2` (`core`, `dom`, `promise`) 1.3.2. GWT resta
@@ -116,7 +121,7 @@ In ordine di priorità (deciso il 2026-11-03):
    - Lo stesso DTO ha il suo mapper generato in più moduli (stesso nome e package, per esempio quello di
      `GPLayerBuilderWorkSpacesResponse`): con la stessa versione di domino-jackson sono identici, ma si potrebbero
      generare una volta sola nel modulo dei DTO.
-   - Da fare: provare dalla UI (punti 3 e 4); unire i rami `domino-rest` a `spring-upgrade` (chiedere prima a
+   - Da fare: provare dalla UI (punti 3 e 4); unire i rami `domino-rest` a `main` (chiedere prima a
      Peppino) e togliere RestyGWT dal BOM; spostare la service root `localhost:8080` in una configurazione (serve per
      Docker, punto 3).
 3. Dockerizzare il frontend (`geoplatform-base-app`) e il backend, per avviare davvero l'applicazione. **Backend fatto
@@ -147,7 +152,7 @@ In ordine di priorità (deciso il 2026-11-03):
 6. `geoplatform-geoserver-rest`: nelle request PUT/DELETE il successo viene dedotto dal body vuoto; va deciso dallo
    status HTTP.
 7. `httpcore5` 5.5 non è allineato a `httpclient5` 5.6.5. **Trovato il 2026-12-05, deciso di lasciare così su
-   `spring-upgrade`.** `GPWMSConnectorStoreToscanaV111Test.a_wmsGetCapabilitiesV111Test` falliva con
+   `main`.** `GPWMSConnectorStoreToscanaV111Test.a_wmsGetCapabilitiesV111Test` falliva con
    `SSLHandshakeException: handshake_failure` (anche su Jenkins, JDK 21).
    - Causa: `mappe.regione.toscana.it` accetta solo TLS 1.2 con `TLS_DHE_RSA_WITH_AES_256_GCM_SHA384` (DH a 1024 bit,
      niente ECDHE né TLS 1.3). Il core 5.5 (aggiornato il 2026-11-24, commit `4730088` di `geoplatform-dependencies`)
@@ -163,8 +168,8 @@ In ordine di priorità (deciso il 2026-11-03):
      `withSupportedProtocols(...)` e `withSupportedCipherSuites(...)`; se vuoti non cambia nulla. Passano a
      `DefaultClientTlsStrategy` e le suite indicate non vengono filtrate. Il test Toscana le usa (ECDHE e DHE, GCM) e
      ha `withInsecureTls(false)`: passa su JDK 21, 25 e 27.
-   - `master` non ha il problema (core 5.4.4, il test Toscana passa su JDK 21 senza modifiche; JDK 27 non compila
-     nemmeno i moduli a monte): nessun cherry-pick necessario. Con l'unione di `spring-upgrade` arrivano core 5.5 e
+   - `2.0.x` non ha il problema (core 5.4.4, il test Toscana passa su JDK 21 senza modifiche; JDK 27 non compila
+     nemmeno i moduli a monte): nessun cherry-pick necessario. Il ramo `main` ha il core 5.5 e i
      campi insieme.
    - Da decidere: riportare il core a 5.4.4 nel BOM `geoplatform-httpclient-dependency` (coppia supportata dal
      client) e far aggiornare a Renovate client e core nello stesso gruppo, oppure tenere il 5.5. Con il 5.5 ogni

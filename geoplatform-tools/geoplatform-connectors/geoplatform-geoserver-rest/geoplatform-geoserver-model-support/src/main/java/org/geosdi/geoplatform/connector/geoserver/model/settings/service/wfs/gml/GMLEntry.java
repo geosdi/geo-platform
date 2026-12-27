@@ -39,6 +39,7 @@ import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlType;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -46,12 +47,17 @@ import lombok.ToString;
 /**
  * @author Giuseppe La Scaleia - CNR IMAA geoSDI Group
  * @email giuseppe.lascaleia@geosdi.org
+ * <p>
+ * The order of the properties matters: GeoServer 3 takes the first element of an entry as the key of its map.
+ * With {@code gml} before {@code version} the settings are accepted, but the WFS GML output fails until the
+ * configuration is reloaded.
  */
 @Getter
 @Setter
 @ToString
 @XmlRootElement(name = "entry")
 @XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(propOrder = {"version", "gmlValue"})
 public class GMLEntry implements IGMLEntry {
 
     private static final long serialVersionUID = -7503963846824036744L;

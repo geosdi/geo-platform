@@ -42,14 +42,18 @@ import org.junit.Test;
 import org.junit.runners.MethodSorters;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.databind.JsonNode;
 
 import java.io.StringReader;
+import java.util.ArrayList;
 
 import static java.util.Arrays.asList;
 import static org.geosdi.geoplatform.connector.geoserver.model.settings.service.wfs.gml.GMLVersion.*;
 import static org.geosdi.geoplatform.connector.geoserver.styles.sld.GeoserverStyleSLDV100Request.JACKSON_JAXB_XML_SUPPORT;
 import static org.geosdi.geoplatform.connector.jackson.GMLValueJacksonTest.toGMLValue;
+import static org.geosdi.geoplatform.connector.jackson.GPGeoserverJacksonTest.emptyJacksonSupport;
 import static org.geosdi.geoplatform.connector.jackson.GPGeoserverJacksonTest.jacksonSupport;
+import static org.junit.Assert.assertEquals;
 
 /**
  * @author Giuseppe La Scaleia - CNR IMAA geoSDI Group
@@ -131,6 +135,20 @@ public class GMLEntryContainerJacksonTest {
                         + "    } ]\n"
                         + "  }\n"
                         + "}"), GMLEntryContainer.class));
+    }
+
+    /**
+     * GeoServer 3 takes the first element of a gml entry as the key of its map: if {@code gml} comes before
+     * {@code version}, the WFS GML output fails until the configuration is reloaded.
+     */
+    @Test
+    public void e_versionIsWrittenBeforeGMLValueTest() throws Exception {
+        String json = jacksonSupport.getDefaultMapper().writeValueAsString(toGMLEntryContainer());
+        JsonNode entries = emptyJacksonSupport.getDefaultMapper().readTree(json).findValue("entry");
+        assertEquals(3, entries.size());
+        for (JsonNode entry : entries) {
+            assertEquals(asList("version", "gml"), new ArrayList<>(entry.propertyNames()));
+        }
     }
 
     /**

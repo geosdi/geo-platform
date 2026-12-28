@@ -37,9 +37,16 @@ package org.geosdi.geoplatform.geoserver.namespace;
 
 import org.geosdi.geoplatform.connector.geoserver.model.namespace.GPGeoserverNamespaceBody;
 import org.geosdi.geoplatform.geoserver.GeoserverConnectorTest;
+import org.junit.After;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.UUID;
+
+import static java.lang.Boolean.TRUE;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author Vito Salvia - CNR IMAA geoSDI Group
@@ -49,15 +56,30 @@ public class GeoserverConnectorNamespaceTest extends GeoserverConnectorTest {
 
     static final Logger logger = LoggerFactory.getLogger(GeoserverConnectorNamespaceTest.class);
 
+    // unique name for each run: GeoServer creates also the Workspace with the same name, removed at the end.
+    private final String namespacePrefix = "gp_ns_test_".concat(UUID.randomUUID().toString());
+
+    @After
+    public void deleteTestNamespace() throws Exception {
+        if (this.existTestWorkspace()) {
+            this.geoserverConnectorStore.deleteWorkspaceRequest().withWorkspaceName(this.namespacePrefix).getResponse();
+            assertFalse("The Workspace " + this.namespacePrefix + " must be deleted.", this.existTestWorkspace());
+        }
+    }
+
     @Test
     public void a_createNamespace() throws Exception {
-        String userWorkSpaceURI = "http://www.geosdi.org/";
-        logger.info("##############{}\n", this.geoserverConnectorStore.createNamespaceWithBodyRequest().withBody(
-                new GPGeoserverNamespaceBody("ws_vito",
-                        (userWorkSpaceURI.endsWith("/") ? userWorkSpaceURI.concat("ws_vito") :
-                                userWorkSpaceURI.concat("/").concat("ws_vito")))).getResponse());
-//        assertTrue("####################", this.geoserverConnectorStore.loadWorkspaceRequest().withWorkspaceName("ws_vito").exist());
-//        this.geoserverConnectorStore.deleteWorkspaceRequest().withWorkspaceName("ws_vito").getResponse();
-//        assertFalse("####################", this.geoserverConnectorStore.loadWorkspaceRequest().withWorkspaceName("ws_vito").exist());
+        logger.info("##############{}\n", this.geoserverConnectorStore.createNamespaceWithBodyRequest()
+                .withBody(new GPGeoserverNamespaceBody(this.namespacePrefix, "http://www.geosdi.org/".concat(this.namespacePrefix)))
+                .getResponse());
+        assertTrue("The Workspace " + this.namespacePrefix + " must exist.", this.existTestWorkspace());
+    }
+
+    /**
+     * @return {@link Boolean}
+     * @throws Exception
+     */
+    private boolean existTestWorkspace() throws Exception {
+        return this.geoserverConnectorStore.loadWorkspaceRequest().withWorkspaceName(this.namespacePrefix).withQuietOnNotFound(TRUE).exist();
     }
 }

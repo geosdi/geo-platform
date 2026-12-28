@@ -41,6 +41,7 @@ import org.geosdi.geoplatform.support.jackson.xml.jaxb.jakarta.JacksonJAXBJakart
 import org.geosdi.geoplatform.xml.sld.v100.StyledLayerDescriptor;
 import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.FixMethodOrder;
 import org.junit.Ignore;
 import org.junit.Test;
@@ -50,9 +51,9 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.util.List;
-import java.util.UUID;
 
 import static java.io.File.separator;
+import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Stream.of;
@@ -69,15 +70,25 @@ public class GeoserverConnectorStylesTest extends GeoserverConnectorTest {
     static final Logger logger = LoggerFactory.getLogger(GeoserverConnectorStylesTest.class);
     //
     JacksonJAXBJakartaXmlSupport JACKSON_JAXB_XML_SUPPORT = new GPJacksonJAXBJakartaXmlSupport();
-    // JUnit creates one instance per test: each test works on its own style, removed at the end.
-    private final String styleName = "gp_style_test_".concat(UUID.randomUUID().toString());
+    private static final String DEFAULT_POLYGON_TEST = "Default_Polygon_Test";
+    private static final String LOWERCASE_POLYGON_TEST = "default_polygon_test";
 
+    /**
+     * An interrupted run can leave the styles on the server, and GeoServer refuses to create them again.
+     *
+     * @throws Exception
+     */
+    @Before
+    public void deleteStylesBeforeTest() throws Exception {
+        this.deleteTestStyles();
+    }
+
+    /**
+     * @throws Exception
+     */
     @After
-    public void deleteTestStyle() throws Exception {
-        if (this.existTestStyle()) {
-            this.geoserverConnectorStore.deleteStyleRequest().withStyle(this.styleName).getResponse();
-            assertFalse("The Style " + this.styleName + " must be deleted.", this.existTestStyle());
-        }
+    public void deleteStylesAfterTest() throws Exception {
+        this.deleteTestStyles();
     }
 
     @Test
@@ -98,19 +109,19 @@ public class GeoserverConnectorStylesTest extends GeoserverConnectorTest {
         logger.info("################{}\n", this.geoserverConnectorStore.createStyleSLDV100Request()
                 .withStyleBody(styledLayerDescriptor)
                 .withRaw(TRUE)
-                .withStyleName(this.styleName).getResponseAsString());
-        this.assertTestStyleExists();
+                .withStyleName(DEFAULT_POLYGON_TEST).getResponseAsString());
+        this.assertStyleExists(DEFAULT_POLYGON_TEST);
     }
 
    // @Ignore
     @Test
     public void c_publishStyle() throws Exception {
         logger.info("################{}\n", this.geoserverConnectorStore.createStyleSLDV100Request()
-                                .withStyleName(this.styleName)
+                                .withStyleName(LOWERCASE_POLYGON_TEST)
                 //.withRaw(TRUE)
                 .withStringStyleBody("<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>\n" + "<StyledLayerDescriptor version=\"1.0.0\"\n" + "    xsi:schemaLocation=\"http://www.opengis.net/sld StyledLayerDescriptor.xsd\"\n" + "    xmlns=\"http://www.opengis.net/sld\"\n" + "    xmlns:ogc=\"http://www.opengis.net/ogc\"\n" + "    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n" + "    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n" + "    <!-- a named layer is the basic building block of an sld document -->\n" + "\n" + "  <NamedLayer>\n" + "    <Name>Default Polygon Test</Name>\n" + "    <UserStyle>\n" + "        <!-- they have names, titles and abstracts -->\n" + "\n" + "      <Title>A boring default style</Title>\n" + "      <Abstract>A sample style that just prints out a transparent red interior with a red outline</Abstract>\n" + "      <!-- FeatureTypeStyles describe how to render different features -->\n" + "      <!-- a feature type for polygons -->\n" + "\n" + "      <FeatureTypeStyle>\n" + "        <!--FeatureTypeName>Feature</FeatureTypeName-->\n" + "        <Rule>\n" + "          <Name>Rule 1</Name>\n" + "          <Title>RedFill RedOutline</Title>\n" + "          <Abstract>50% transparent red fill with a red outline 1 pixel in width</Abstract>\n" + "\n" + "          <!-- like a linesymbolizer but with a fill too -->\n" + "          <PolygonSymbolizer>\n" + "            <Fill>\n" + "              <CssParameter name=\"fill\">#AAAAAA</CssParameter>\n" + "            </Fill>\n" + "            <Stroke>\n" + "              <CssParameter name=\"stroke\">#000000</CssParameter>\n" + "              <CssParameter name=\"stroke-width\">1</CssParameter>\n" + "            </Stroke>\n" + "          </PolygonSymbolizer>\n" + "        </Rule>\n" + "\n" + "        </FeatureTypeStyle>\n" + "    </UserStyle>\n" + "  </NamedLayer>\n" + "</StyledLayerDescriptor>")
                 .getResponse());
-        this.assertTestStyleExists();
+        this.assertStyleExists(LOWERCASE_POLYGON_TEST);
     }
 
     //@Ignore
@@ -126,17 +137,17 @@ public class GeoserverConnectorStylesTest extends GeoserverConnectorTest {
         File file = new File(of("src", "test", "resources", "default_polygon_test_update.sld").collect(joining(separator)));
         Assert.assertTrue("#################FILE_EXSIST", file.exists());
         logger.info("####################{}\n", this.geoserverConnectorStore.updateStyleWithFileSLDRequest()
-                .withStyleName(this.styleName)
+                .withStyleName(LOWERCASE_POLYGON_TEST)
                 .withRaw(TRUE)
                 .withStyleBody(file).getResponse());
-        this.assertTestStyleExists();
+        this.assertStyleExists(LOWERCASE_POLYGON_TEST);
     }
 
     @Test
     public void  f_updateStyle() throws Exception {
         this.createTestStyle();
         logger.info("###############{}\n", this.geoserverConnectorStore.updateStyleSLDV100Request()
-                .withStyleName(this.styleName)
+                .withStyleName(LOWERCASE_POLYGON_TEST)
                 .withRaw(TRUE)
                 .withStringStyleBody("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
                         + "<StyledLayerDescriptor version=\"1.0.0\" xmlns=\"http://www.opengis.net/sld\" xmlns:ns2=\"http://www.opengis.net/ogc\" xmlns:ns4=\"http://www.w3.org/1999/xlink\" xmlns:ns3=\"http://www.opengis.net/gml\">\n"
@@ -184,24 +195,39 @@ public class GeoserverConnectorStylesTest extends GeoserverConnectorTest {
         File file = new File(of("src", "test", "resources", "default_polygon_test.sld").collect(joining(separator)));
         Assert.assertTrue("#################FILE_EXSIST", file.exists());
         logger.info("####################{}\n", this.geoserverConnectorStore.createStyleWithFileSLDRequest()
-                .withStyleName(this.styleName)
+                .withStyleName(LOWERCASE_POLYGON_TEST)
                 .withRaw(TRUE)
                 .withStyleBody(file).getResponse());
-        this.assertTestStyleExists();
+        this.assertStyleExists(LOWERCASE_POLYGON_TEST);
     }
 
     /**
      * @throws Exception
      */
-    private void assertTestStyleExists() throws Exception {
-        assertTrue("The Style " + this.styleName + " must exist.", this.existTestStyle());
+    private void deleteTestStyles() throws Exception {
+        for (String styleName : new String[]{DEFAULT_POLYGON_TEST, LOWERCASE_POLYGON_TEST}) {
+            if (this.existStyle(styleName)) {
+                // recurse FALSE: GeoServer refuses to delete a style used by a layer.
+                this.geoserverConnectorStore.deleteStyleRequest().withStyle(styleName).withRecurse(FALSE).getResponse();
+                assertFalse("The Style " + styleName + " must be deleted.", this.existStyle(styleName));
+            }
+        }
     }
 
     /**
+     * @param styleName
+     * @throws Exception
+     */
+    private void assertStyleExists(String styleName) throws Exception {
+        assertTrue("The Style " + styleName + " must exist.", this.existStyle(styleName));
+    }
+
+    /**
+     * @param styleName
      * @return {@link Boolean}
      * @throws Exception
      */
-    private boolean existTestStyle() throws Exception {
-        return this.geoserverConnectorStore.loadStyleRequest().withStyleName(this.styleName).withQuietOnNotFound(TRUE).exist();
+    private boolean existStyle(String styleName) throws Exception {
+        return this.geoserverConnectorStore.loadStyleRequest().withStyleName(styleName).withQuietOnNotFound(TRUE).exist();
     }
 }

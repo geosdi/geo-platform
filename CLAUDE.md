@@ -43,7 +43,7 @@ git).
 - I test WFS su server reali (`WFSGetFeaturesRequestTest`, 150.145.141.92 e Protezione Civile) restano reali, non mock.
 - `geoplatform-services-test` passa tutto (2026-12-28: 315 test, 41 saltati), ma dipende da server esterni (GeoServer,
   WFS). Il connettore lancia un'eccezione per ogni status fuori dai 2xx, quindi una risorsa rimasta sul server fa
-  fallire la creazione dopo: i test di stili e namespace usano nomi fissi e li cancellano prima e dopo ogni test. Il workspace
+  fallire la creazione dopo: i test di stili, namespace e ACL dei layer usano nomi fissi, solo loro, e li cancellano prima e dopo ogni test. Il workspace
   `ws_vito` non va cancellato: contiene datastore e layer (`layer_importer148` serve a
   `GPWMSConnectorStoreV111InternalTest`).
 

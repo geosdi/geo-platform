@@ -43,7 +43,7 @@ git).
 - I test WFS su server reali (`WFSGetFeaturesRequestTest`, 150.145.141.92 e Protezione Civile) restano reali, non mock.
 - `geoplatform-services-test` passa tutto (2026-12-28: 315 test, 41 saltati), ma dipende da server esterni (GeoServer,
   WFS). Il connettore lancia un'eccezione per ogni status fuori dai 2xx, quindi una risorsa rimasta sul server fa
-  fallire la creazione dopo: i test degli stili usano nomi fissi e li cancellano prima e dopo ogni test. Il workspace
+  fallire la creazione dopo: i test di stili e namespace usano nomi fissi e li cancellano prima e dopo ogni test. Il workspace
   `ws_vito` non va cancellato: contiene datastore e layer (`layer_importer148` serve a
   `GPWMSConnectorStoreV111InternalTest`).
 
@@ -154,8 +154,8 @@ In ordine di priorità (deciso il 2026-11-03):
    file e del CSV importer, geocoding WFS). **Prova dalla UI iniziata il 2026-11-04**: stato, correzioni fatte e
    lavori rimasti, in ordine, nei "Lavori aperti" di `../geoplatform-base-app/CLAUDE.md` (ramo `docker`). Quello è il
    riferimento per i punti 3 e 4.
-5. ~~Gli 8 test di `geoplatform-services-test` sui server esterni~~: risolto il 2026-12-28 (stili cancellati prima e
-   dopo ogni test, namespace con nome unico; quelli WFS passano di nuovo senza modifiche).
+5. ~~Gli 8 test di `geoplatform-services-test` sui server esterni~~: risolto il 2026-12-28 (stili e namespace
+   cancellati prima e dopo ogni test; quelli WFS passano di nuovo senza modifiche).
 6. `geoplatform-geoserver-rest`: nelle request PUT/DELETE il successo viene dedotto dal body vuoto; va deciso dallo
    status HTTP.
 7. `httpcore5` 5.5 non è allineato a `httpclient5` 5.6.5. **Trovato il 2026-12-05, deciso di lasciare così su

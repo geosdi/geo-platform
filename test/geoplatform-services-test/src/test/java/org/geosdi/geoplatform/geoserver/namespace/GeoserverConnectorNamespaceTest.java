@@ -38,12 +38,12 @@ package org.geosdi.geoplatform.geoserver.namespace;
 import org.geosdi.geoplatform.connector.geoserver.model.namespace.GPGeoserverNamespaceBody;
 import org.geosdi.geoplatform.geoserver.GeoserverConnectorTest;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.UUID;
-
+import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -56,23 +56,44 @@ public class GeoserverConnectorNamespaceTest extends GeoserverConnectorTest {
 
     static final Logger logger = LoggerFactory.getLogger(GeoserverConnectorNamespaceTest.class);
 
-    // unique name for each run: GeoServer creates also the Workspace with the same name, removed at the end.
-    private final String namespacePrefix = "gp_ns_test_".concat(UUID.randomUUID().toString());
+    // GeoServer creates also the Workspace with the same name.
+    private static final String NAMESPACE_TEST = "ws_namespace_test";
 
+    /**
+     * An interrupted run can leave the namespace on the server, and GeoServer refuses to create it again.
+     *
+     * @throws Exception
+     */
+    @Before
+    public void deleteNamespaceBeforeTest() throws Exception {
+        this.deleteTestNamespace();
+    }
+
+    /**
+     * @throws Exception
+     */
     @After
-    public void deleteTestNamespace() throws Exception {
-        if (this.existTestWorkspace()) {
-            this.geoserverConnectorStore.deleteWorkspaceRequest().withWorkspaceName(this.namespacePrefix).getResponse();
-            assertFalse("The Workspace " + this.namespacePrefix + " must be deleted.", this.existTestWorkspace());
-        }
+    public void deleteNamespaceAfterTest() throws Exception {
+        this.deleteTestNamespace();
     }
 
     @Test
     public void a_createNamespace() throws Exception {
         logger.info("##############{}\n", this.geoserverConnectorStore.createNamespaceWithBodyRequest()
-                .withBody(new GPGeoserverNamespaceBody(this.namespacePrefix, "http://www.geosdi.org/".concat(this.namespacePrefix)))
+                .withBody(new GPGeoserverNamespaceBody(NAMESPACE_TEST, "http://www.geosdi.org/".concat(NAMESPACE_TEST)))
                 .getResponse());
-        assertTrue("The Workspace " + this.namespacePrefix + " must exist.", this.existTestWorkspace());
+        assertTrue("The Workspace " + NAMESPACE_TEST + " must exist.", this.existTestWorkspace());
+    }
+
+    /**
+     * @throws Exception
+     */
+    private void deleteTestNamespace() throws Exception {
+        if (this.existTestWorkspace()) {
+            // recurse FALSE: GeoServer refuses to delete a Workspace that is not empty.
+            this.geoserverConnectorStore.deleteWorkspaceRequest().withWorkspaceName(NAMESPACE_TEST).withRecurse(FALSE).getResponse();
+            assertFalse("The Workspace " + NAMESPACE_TEST + " must be deleted.", this.existTestWorkspace());
+        }
     }
 
     /**
@@ -80,6 +101,6 @@ public class GeoserverConnectorNamespaceTest extends GeoserverConnectorTest {
      * @throws Exception
      */
     private boolean existTestWorkspace() throws Exception {
-        return this.geoserverConnectorStore.loadWorkspaceRequest().withWorkspaceName(this.namespacePrefix).withQuietOnNotFound(TRUE).exist();
+        return this.geoserverConnectorStore.loadWorkspaceRequest().withWorkspaceName(NAMESPACE_TEST).withQuietOnNotFound(TRUE).exist();
     }
 }

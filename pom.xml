@@ -887,6 +887,13 @@
                 <scope>test</scope>
             </dependency>
 
+            <dependency>
+                <groupId>org.wiremock</groupId>
+                <artifactId>wiremock-standalone</artifactId>
+                <version>${wiremock.version}</version>
+                <scope>test</scope>
+            </dependency>
+
             <!-- ============================================================ -->
             <!-- =========================== H2 ============================= -->
             <!-- ============================================================ -->
@@ -1571,6 +1578,7 @@
         <junit.version>4.13.2</junit.version>
 
         <maven-surefire.version>3.5.3</maven-surefire.version>
+        <wiremock.version>3.9.2</wiremock.version>
         <gwt-plugin.version>2.10.0</gwt-plugin.version>
         <univocity.parsers.version>2.10.2</univocity.parsers.version>
 

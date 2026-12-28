@@ -35,16 +35,25 @@
  */
 package org.geosdi.geoplatform.geoserver.security.layers;
 
-import com.google.common.collect.Lists;
 import org.geosdi.geoplatform.connector.geoserver.model.security.rule.GPGeoserverRule;
 import org.geosdi.geoplatform.connector.geoserver.model.security.rule.GPGeoserverRules;
 import org.geosdi.geoplatform.connector.geoserver.model.security.rule.GeoserverRule;
 import org.geosdi.geoplatform.geoserver.GeoserverConnectorTest;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+import java.util.Map;
+
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Stream.of;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.runners.MethodSorters.NAME_ASCENDING;
 
 /**
@@ -55,7 +64,27 @@ import static org.junit.runners.MethodSorters.NAME_ASCENDING;
 public class GeoserverConnectorAclLayersTest extends GeoserverConnectorTest {
 
     static final Logger logger = LoggerFactory.getLogger(GeoserverConnectorAclLayersTest.class);
-    //
+    // rules on a workspace used only by this test: the ones on "*" or on a real workspace can belong to someone else.
+    private static final String ADMIN_RULE = "ws_acl_test.*.a";
+    private static final String READ_RULE = "ws_acl_test.*.r";
+
+    /**
+     * An interrupted run can leave the rules on the server, and GeoServer refuses to create them again.
+     *
+     * @throws Exception
+     */
+    @Before
+    public void deleteRulesBeforeTest() throws Exception {
+        this.deleteTestRules();
+    }
+
+    /**
+     * @throws Exception
+     */
+    @After
+    public void deleteRulesAfterTest() throws Exception {
+        this.deleteTestRules();
+    }
 
     @Test
     public void a_loadAclLayers() throws Exception {
@@ -64,37 +93,76 @@ public class GeoserverConnectorAclLayersTest extends GeoserverConnectorTest {
 
     @Test
     public void b_createAclLayers() throws Exception {
-        GPGeoserverRules gpGeoserverRules = new GPGeoserverRules();
-        GeoserverRule gpGeoserverAclLayers = new GPGeoserverRule();
-        gpGeoserverAclLayers.setResource("*.*.a");
-        gpGeoserverAclLayers.setValue("*");
-        GeoserverRule gpGeoserverAclLayers2 = new GPGeoserverRule();
-        gpGeoserverAclLayers2.setResource("cite.*.a");
-        gpGeoserverAclLayers2.setValue("*");
-        gpGeoserverRules.setRules(Lists.newArrayList(gpGeoserverAclLayers, gpGeoserverAclLayers2));
-        logger.info("################### {}\n",
-                this.geoserverConnectorStore.createAclLayers().withBody(gpGeoserverRules).getResponse());
+        this.createTestRules();
     }
 
     @Test
     public void c_updateAclLayers() throws Exception {
-        GPGeoserverRules gpGeoserverRules = new GPGeoserverRules();
-        GeoserverRule gpGeoserverAclLayers = new GPGeoserverRule();
-        gpGeoserverAclLayers.setResource("*.*.a");
-        gpGeoserverAclLayers.setValue("ROLE_ANONYMOUS");
-        GeoserverRule gpGeoserverAclLayers2 = new GPGeoserverRule();
-        gpGeoserverAclLayers2.setResource("cite.*.a");
-        gpGeoserverAclLayers2.setValue("ROLE_ANONYMOUS");
-        gpGeoserverRules.setRules(Lists.newArrayList(gpGeoserverAclLayers, gpGeoserverAclLayers2));
+        this.createTestRules();
         logger.info("################### {}\n",
-                this.geoserverConnectorStore.updateAclLayers().withBody(gpGeoserverRules).getResponseAsString());
+                this.geoserverConnectorStore.updateAclLayers().withBody(this.toTestRules("ROLE_ANONYMOUS")).getResponseAsString());
+        this.assertTestRules("ROLE_ANONYMOUS");
     }
 
     @Test
     public void d_deleteAclLayers() throws Exception {
+        this.createTestRules();
+        this.deleteTestRules();
+    }
+
+    /**
+     * @throws Exception
+     */
+    private void createTestRules() throws Exception {
         logger.info("################### {}\n",
-                this.geoserverConnectorStore.deleteAclLayersByRule().withResource("*.*.a").getResponse());
-        logger.info("################### {}\n",
-                this.geoserverConnectorStore.deleteAclLayersByRule().withResource("cite.*.a").getResponse());
+                this.geoserverConnectorStore.createAclLayers().withBody(this.toTestRules("*")).getResponse());
+        this.assertTestRules("*");
+    }
+
+    /**
+     * @throws Exception
+     */
+    private void deleteTestRules() throws Exception {
+        for (String resource : List.of(ADMIN_RULE, READ_RULE)) {
+            if (this.loadRules().containsKey(resource)) {
+                logger.info("################### {}\n",
+                        this.geoserverConnectorStore.deleteAclLayersByRule().withResource(resource).getResponse());
+                assertFalse("The Rule " + resource + " must be deleted.", this.loadRules().containsKey(resource));
+            }
+        }
+    }
+
+    /**
+     * @param value
+     * @throws Exception
+     */
+    private void assertTestRules(String value) throws Exception {
+        Map<String, String> rules = this.loadRules();
+        assertEquals("Value of the Rule " + ADMIN_RULE, value, rules.get(ADMIN_RULE));
+        assertEquals("Value of the Rule " + READ_RULE, value, rules.get(READ_RULE));
+    }
+
+    /**
+     * @return the values of the rules on the server, by resource.
+     * @throws Exception
+     */
+    private Map<String, String> loadRules() throws Exception {
+        return this.geoserverConnectorStore.loadAclLayers().getResponse().getRules().stream()
+                .collect(toMap(GeoserverRule::getResource, GeoserverRule::getValue));
+    }
+
+    /**
+     * @param value
+     * @return {@link GPGeoserverRules}
+     */
+    private GPGeoserverRules toTestRules(String value) {
+        GPGeoserverRules rules = new GPGeoserverRules();
+        rules.setRules(of(ADMIN_RULE, READ_RULE).map(resource -> {
+            GeoserverRule rule = new GPGeoserverRule();
+            rule.setResource(resource);
+            rule.setValue(value);
+            return rule;
+        }).collect(toList()));
+        return rules;
     }
 }

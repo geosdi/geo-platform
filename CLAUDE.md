@@ -8,6 +8,8 @@ Framework webgis multi-modulo Maven (Java 21). Le versioni delle dipendenze stan
 - `upstream`: `geosdi/geo-platform`, il progetto del gruppo.
 - `origin`: il fork personale.
 
+I push vanno fatti su tutti e due i remote, `origin` e `upstream`, per `main` e per `2.0.x`.
+
 ## Rami
 
 - `main`: il ramo principale, `2.1-SNAPSHOT` (fino al 2026-12-27 si chiamava `spring-upgrade`).
@@ -36,6 +38,8 @@ git).
   `-Dmaven.test.skip=true`, `-DskipTests` non basta. Con `-Dmaven.test.skip=true` però i test-jar installati restano
   senza classi: se un test non compila per una classe che sta in `src/test` di un altro modulo (per esempio
   `GPConnectorFile` di `geoplatform-connector-api`), reinstallare quel modulo con i test.
+- JDK per ramo: `main` si compila e si prova con il 21, `2.0.x` con l'11. Con il 21 su `2.0.x` falliscono 3 test di
+  `WSAccountTest` (`IllegalParameterFault.getMessage()` è `null`), con l'11 passano (2026-12-28).
 - Sempre `mvn clean` nei comandi, e di nuovo `mvn clean` alla fine di compilazioni e test.
 - Non mandare l'output completo di Maven su file: i test di `geoplatform-wms-connector` scrivono molto log e Maven
   rallenta da 30 secondi a 9 minuti. Filtrare con `grep` (Tests run, Reactor Summary, BUILD, Total time).

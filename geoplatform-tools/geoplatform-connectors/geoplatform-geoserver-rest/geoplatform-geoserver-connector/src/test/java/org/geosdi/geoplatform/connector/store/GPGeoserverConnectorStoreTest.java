@@ -53,6 +53,7 @@ import org.geosdi.geoplatform.connector.geoserver.request.workspaces.*;
 import org.geosdi.geoplatform.connector.store.task.GeoserverLayerTask;
 import org.geosdi.geoplatform.connector.store.task.GeoserverNamespaceTask;
 import org.geosdi.geoplatform.connector.store.task.GeoserverStyleTask;
+import org.geosdi.geoplatform.connector.server.exception.ResourceNotFoundException;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
 import org.junit.runners.MethodSorters;
@@ -121,7 +122,7 @@ public class GPGeoserverConnectorStoreTest extends GPBaseGeoserverConnectorStore
         logger.info("#################STYLES_GEOSERVER_CONNECTOR_RESPONSE : \n{}\n", stylesRequest.getResponseAsString());
     }
 
-    @Test//(expected = ResourceNotFoundException.class)
+    @Test(expected = ResourceNotFoundException.class)
     public void i_styleGeoserverConnectorTest() throws Exception {
         GeoserverStyleRequest styleRequest = geoserverConnectorStoreV2_28_x.loadStyleRequest();
         styleRequest.withStyleName("Frank");

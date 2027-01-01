@@ -42,7 +42,6 @@ import org.geosdi.geoplatform.connector.GPExternalServerRule;
 import org.geosdi.geoplatform.connector.GPWFSConnectorStore;
 import org.geosdi.geoplatform.connector.server.request.WFSDescribeFeatureTypeRequest;
 import org.geosdi.geoplatform.connector.server.request.WFSGetFeatureRequest;
-import org.geosdi.geoplatform.connector.server.security.BasicPreemptiveSecurityConnector;
 import org.geosdi.geoplatform.connector.wfs.response.FeatureCollectionDTO;
 import org.geosdi.geoplatform.connector.wfs.response.FeatureDTO;
 import org.geosdi.geoplatform.connector.wfs.response.LayerSchemaDTO;
@@ -96,11 +95,9 @@ import static java.util.Arrays.asList;
 import static java.util.stream.Collectors.joining;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.stream.Stream.of;
-import static org.apache.hc.core5.util.Timeout.ofSeconds;
 import static org.geosdi.geoplatform.connector.WFSConnectorBuilder.newConnector;
 import static org.geosdi.geoplatform.connector.jaxb.repository.JAXBContextConnectorRepository.getProvider;
 import static org.geosdi.geoplatform.connector.jaxb.repository.WFSConnectorJAXBContext.WFS_CONTEXT_KEY;
-import static org.geosdi.geoplatform.connector.server.config.GPPooledConnectorConfigBuilder.PooledConnectorConfigBuilder.pooledConnectorConfigBuilder;
 import static org.geosdi.geoplatform.connector.server.request.WFSGetFeatureOutputFormat.GEOJSON;
 import static org.geosdi.geoplatform.jaxb.GPJAXBContextBuilder.newInstance;
 import static org.geosdi.geoplatform.support.jackson.property.GPJacksonSupportEnum.*;
@@ -560,17 +557,10 @@ public class WFSGetFeaturesRequestTest {
     @Test
     public void p_itGrandiDigheTest() throws Exception {
         String wfsURL = "https://servizi.protezionecivile.it/geoserver/wfs";
-        GPWFSConnectorStore serverConnector = newConnector()
-                .withClientSecurity(new BasicPreemptiveSecurityConnector("MAIDNT78M23G942L", "mdonato"))
-                .withServerUrl(new URL(wfsURL))
-                // Il server a volte non risponde: quando risponde bastano pochi decimi di secondo, inutile aspettare di più.
-                .withPooledConnectorConfig(pooledConnectorConfigBuilder()
-                        .withMaxTotalConnections(10)
-                        .withDefaultMaxPerRoute(5)
-                        .withMaxRedirect(5)
-                        .withResponseConnectionTimeout(ofSeconds(5))
-                        .build())
-                .build();
+        GPWFSConnectorStore serverConnector = mock(GPWFSConnectorStore.class);
+        WFSDescribeFeatureTypeRequest<Schema> mockDescribeRequest = mockDescribeFeatureTypeRequest(serverConnector, "/describe/idrogeologicoGrandiDighe.xsd");
+        WFSGetFeatureRequest<Object> mockGetFeatureRequest = mockGetFeatureRequest(serverConnector, "/reader/GetFeatureGrandiDighe.xml",
+                "/reader/GetFeatureGrandiDighe.json");
         QName grandiDighe = new QName("IDROGEOLOGICO:IT_grandi_dighe_MIT2019");
         String localPart = grandiDighe.getLocalPart();
         String name = localPart.substring(localPart.indexOf(":") + 1);
@@ -588,7 +578,8 @@ public class WFSGetFeaturesRequestTest {
         WFSGetFeatureRequest getFeatureRequest = serverConnector.createGetFeatureRequest();
         getFeatureRequest.setTypeName(new QName(layerSchema.getTypeName()));
         getFeatureRequest.setSRS("EPSG:4326");
-        getFeatureRequest.setBBox(new BBox(14.131237640976908, 36.56356461583572, 15.821758881211283, 37.143760728459014));
+        BBox bBox = new BBox(14.131237640976908, 36.56356461583572, 15.821758881211283, 37.143760728459014);
+        getFeatureRequest.setBBox(bBox);
         getFeatureRequest.setQueryDTO(newInstance().unmarshal(new StringReader("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
                 + "<QueryDTO>\n"
                 + "    <matchOperator>ANY</matchOperator>\n"
@@ -626,18 +617,27 @@ public class WFSGetFeaturesRequestTest {
         InputStream is = getFeatureRequest.getResponseAsStream();
         WFSGetFeatureStaxReader featureReaderStAX = new WFSGetFeatureStaxReader(layerSchema);
         FeatureCollectionDTO featureCollection = featureReaderStAX.read(is);
-
-        if(!featureCollection.isFeaturesLoaded()) {
-            featureCollection.setErrorMessage(getFeatureRequest.getResponseAsString());
-        }
+        assertTrue("the FeatureCollectionDTO must have features loaded", featureCollection.isFeaturesLoaded());
+        assertEquals(4, featureCollection.getFeatures().size());
         JAXBElement<FeatureCollectionDTO> root = new JAXBElement<>(grandiDighe, FeatureCollectionDTO.class, featureCollection);
         gpJAXBContextBuilder.marshal(root, new File(of(new File(".").getCanonicalPath(), "target", "GrandiDighe")
                 .collect(joining(separator, "", ".xml"))));
         getFeatureRequest.setOutputFormat(GEOJSON);
         InputStream isJson = getFeatureRequest.getResponseAsStream();
         FeatureCollection featureCollectionJson = JACKSON_SUPPORT.getDefaultMapper().readValue(isJson, FeatureCollection.class);
+        assertEquals(4, featureCollectionJson.getFeatures().size());
         JACKSON_SUPPORT.getDefaultMapper().writeValue(new File(of(new File(".").getCanonicalPath(), "target", "GrandiDighe")
                 .collect(joining(separator, "", ".json"))), featureCollectionJson);
+
+        verify(mockDescribeRequest).setTypeName(asList(grandiDighe));
+        verify(mockGetFeatureRequest).setTypeName(new QName("IDROGEOLOGICO:IT_grandi_dighe_MIT2019"));
+        verify(mockGetFeatureRequest).setSRS("EPSG:4326");
+        verify(mockGetFeatureRequest).setBBox(bBox);
+        verify(mockGetFeatureRequest).setGeometryName("geom");
+        verify(mockGetFeatureRequest).setResultType(RESULTS.value());
+        verify(mockGetFeatureRequest).setMaxFeatures(valueOf(50));
+        verify(mockGetFeatureRequest).setOutputFormat(GEOJSON);
+        verify(mockGetFeatureRequest, times(2)).getResponseAsStream();
     }
 
     @Test

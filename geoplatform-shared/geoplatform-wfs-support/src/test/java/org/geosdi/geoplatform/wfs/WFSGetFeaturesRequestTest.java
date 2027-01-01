@@ -44,6 +44,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import lombok.Getter;
 import lombok.Setter;
 import org.geojson.FeatureCollection;
+import org.geosdi.geoplatform.connector.GPExternalServerRule;
 import org.geosdi.geoplatform.connector.GPWFSConnectorStore;
 import org.geosdi.geoplatform.connector.server.request.WFSDescribeFeatureTypeRequest;
 import org.geosdi.geoplatform.connector.server.request.WFSGetFeatureRequest;
@@ -68,6 +69,7 @@ import org.geotools.geometry.jts.JTS;
 import org.geotools.referencing.CRS;
 import org.junit.FixMethodOrder;
 import org.junit.Ignore;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runners.MethodSorters;
 import org.locationtech.jts.geom.Coordinate;
@@ -91,9 +93,11 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Arrays.asList;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Stream.of;
+import static org.apache.hc.core5.util.Timeout.ofSeconds;
 import static org.geosdi.geoplatform.connector.WFSConnectorBuilder.newConnector;
 import static org.geosdi.geoplatform.connector.jaxb.repository.JAXBContextConnectorRepository.getProvider;
 import static org.geosdi.geoplatform.connector.jaxb.repository.WFSConnectorJAXBContext.WFS_CONTEXT_KEY;
+import static org.geosdi.geoplatform.connector.server.config.GPPooledConnectorConfigBuilder.PooledConnectorConfigBuilder.pooledConnectorConfigBuilder;
 import static org.geosdi.geoplatform.connector.server.request.WFSGetFeatureOutputFormat.GEOJSON;
 import static org.geosdi.geoplatform.jaxb.jakarta.GPJAXBJakartaContextBuilder.jakartaContextBuilder;
 import static org.geosdi.geoplatform.support.jackson.annotation.JacksonXmlAnnotationIntrospectorBuilder.JAKARTA;
@@ -135,6 +139,9 @@ public class WFSGetFeaturesRequestTest {
     private static final JacksonSupport JACKSON_SUPPORT = new GPJacksonSupport(JAKARTA, UNWRAP_ROOT_VALUE_DISABLE,
             FAIL_ON_UNKNOW_PROPERTIES_DISABLE, ACCEPT_SINGLE_VALUE_AS_ARRAY_ENABLE, WRAP_ROOT_VALUE_DISABLE,
             INDENT_OUTPUT_ENABLE, NON_NULL);
+
+    @Rule
+    public final GPExternalServerRule externalServerRule = new GPExternalServerRule();
 
     @Test
     public void a_getAllFeaturesTest() throws Exception {
@@ -566,6 +573,13 @@ public class WFSGetFeaturesRequestTest {
         GPWFSConnectorStore serverConnector = newConnector()
                 .withClientSecurity(new BasicPreemptiveSecurityConnector("MAIDNT78M23G942L", "mdonato"))
                 .withServerUrl(new URL(wfsURL))
+                // Il server a volte non risponde: quando risponde bastano pochi decimi di secondo, inutile aspettare di più.
+                .withPooledConnectorConfig(pooledConnectorConfigBuilder()
+                        .withMaxTotalConnections(10)
+                        .withDefaultMaxPerRoute(5)
+                        .withMaxRedirect(5)
+                        .withResponseConnectionTimeout(ofSeconds(5))
+                        .build())
                 .build();
         QName grandiDighe = new QName("IDROGEOLOGICO:IT_grandi_dighe_MIT2019");
         String localPart = grandiDighe.getLocalPart();

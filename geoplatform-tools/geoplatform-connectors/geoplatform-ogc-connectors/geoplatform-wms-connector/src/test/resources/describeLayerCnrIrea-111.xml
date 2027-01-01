@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE WMS_DescribeLayerResponse SYSTEM
+        "https://insar.irea.cnr.it/geoserver/schemas/wms/1.1.1/WMS_DescribeLayerResponse.dtd">
+<WMS_DescribeLayerResponse version="1.1.1">
+    <LayerDescription name="geonode:dtsup_campania_20150324_20201122" wfs="https://insar.irea.cnr.it/geoserver/geonode/wfs?" owsURL="https://insar.irea.cnr.it/geoserver/geonode/wfs?" owsType="WFS">
+        <Query typeName="geonode:dtsup_campania_20150324_20201122"/>
+    </LayerDescription>
+    <LayerDescription name="geonode:dtsew_campania_20150324_20201122" wfs="https://insar.irea.cnr.it/geoserver/geonode/wfs?" owsURL="https://insar.irea.cnr.it/geoserver/geonode/wfs?" owsType="WFS">
+        <Query typeName="geonode:dtsew_campania_20150324_20201122"/>
+    </LayerDescription>
+</WMS_DescribeLayerResponse>

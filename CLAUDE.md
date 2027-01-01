@@ -44,7 +44,11 @@ git).
 - Non mandare l'output completo di Maven su file: i test di `geoplatform-wms-connector` scrivono molto log e Maven
   rallenta da 30 secondi a 9 minuti. Filtrare con `grep` (Tests run, Reactor Summary, BUILD, Total time).
 - Lanciare i test con `-Dsurefire.timeout=300`, così un test bloccato non ferma il build.
-- I test WFS su server reali (`WFSGetFeaturesRequestTest`, 150.145.141.92 e Protezione Civile) restano reali, non mock.
+- I test WFS sul nostro GeoServer (150.145.141.92, in `WFSGetFeaturesRequestTest`) restano reali, non mock. Quelli sui
+  layer della Protezione Civile leggono risposte salvate nelle risorse, con Mockito (deciso il 2027-01-01): il server
+  risponde a tratti e il test delle grandi dighe aveva le credenziali nel codice. Niente credenziali nei test.
+- I test verso server esterni usano `GPExternalServerRule` (test-jar di `geoplatform-connector-api`): se il server non si
+  raggiunge il test risulta saltato, gli altri errori lo fanno fallire. I server spenti hanno `@Ignore("Server is Down")`.
 - `geoplatform-services-test` passa tutto (2026-12-28: 315 test, 41 saltati), ma dipende da server esterni (GeoServer,
   WFS). Il connettore lancia un'eccezione per ogni status fuori dai 2xx, quindi una risorsa rimasta sul server fa
   fallire la creazione dopo: i test di stili, namespace e ACL usano nomi fissi, solo loro, e li cancellano prima e dopo ogni test. Il workspace

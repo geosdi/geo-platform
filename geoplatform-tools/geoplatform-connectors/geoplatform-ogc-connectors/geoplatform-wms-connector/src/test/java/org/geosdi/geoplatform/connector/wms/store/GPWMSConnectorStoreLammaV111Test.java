@@ -44,6 +44,7 @@ import org.geosdi.geoplatform.connector.server.v111.GPWMSGetFeatureInfoV111Reque
 import org.geosdi.geoplatform.connector.server.v111.IGPWMSConnectorStoreV111;
 import org.junit.BeforeClass;
 import org.junit.FixMethodOrder;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,6 +62,7 @@ import static org.junit.runners.MethodSorters.NAME_ASCENDING;
  * @author Giuseppe La Scaleia - CNR IMAA geoSDI Group
  * @email giuseppe.lascaleia@geosdi.org
  */
+@Ignore(value = "Server is Down")
 @FixMethodOrder(value = NAME_ASCENDING)
 public class GPWMSConnectorStoreLammaV111Test {
 

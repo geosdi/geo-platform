@@ -35,6 +35,7 @@
  */
 package org.geosdi.geoplatform.connector.wms.store;
 
+import org.geosdi.geoplatform.connector.GPExternalServerRule;
 import org.geosdi.geoplatform.connector.server.request.GPWMSBoundingBox;
 import org.geosdi.geoplatform.connector.server.request.GPWMSGetMapBaseRequest;
 import org.geosdi.geoplatform.connector.server.request.WMSBoundingBox;
@@ -46,6 +47,7 @@ import org.geosdi.geoplatform.connector.server.v111.IGPWMSConnectorStoreV111;
 import org.junit.BeforeClass;
 import org.junit.FixMethodOrder;
 import org.junit.Ignore;
+import org.junit.Rule;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,6 +56,7 @@ import java.net.URI;
 
 import static java.util.stream.Collectors.toSet;
 import static java.util.stream.Stream.of;
+import static org.apache.hc.core5.util.Timeout.ofSeconds;
 import static org.geosdi.geoplatform.connector.pool.builder.v111.WMSConnectorBuilderPoolV111.wmsConnectorBuilderPoolV111;
 import static org.geosdi.geoplatform.connector.server.config.GPPooledConnectorConfigBuilder.PooledConnectorConfigBuilder.pooledConnectorConfigBuilder;
 import static org.geosdi.geoplatform.connector.server.request.WMSFeatureInfoFormat.GML2_AS_STRING;
@@ -69,6 +72,9 @@ public class GPWMSConnectorStoreSnipcPoolV111Test {
     private static final Logger logger = LoggerFactory.getLogger(GPWMSConnectorStoreSnipcPoolV111Test.class);
     //
     private static IGPWMSConnectorStoreV111 wmsServerConnector;
+    //
+    @Rule
+    public final GPExternalServerRule externalServerRule = new GPExternalServerRule();
 
     @BeforeClass
     public static void beforeClass() throws Exception {
@@ -78,6 +84,8 @@ public class GPWMSConnectorStoreSnipcPoolV111Test {
                         .withMaxTotalConnections(150)
                         .withDefaultMaxPerRoute(80)
                         .withMaxRedirect(20)
+                        // Il server a volte non risponde: quando risponde bastano pochi decimi di secondo, inutile aspettarne 30.
+                        .withResponseConnectionTimeout(ofSeconds(5))
                         .build()).build();
     }
 
